@@ -1,1 +1,308 @@
-gwetjxshjfufreeer
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDOL COLLECT PRO - 2026 雲端連動版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --primary-pink: #db2777; --primary-purple: #9333ea; }
+        body { font-family: 'Noto Sans TC', sans-serif; background: #fdf2f8; min-height: 100vh; color: #1f2937; }
+        .k-font { font-family: 'Montserrat', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
+        .item-card { background: white; border: 1px solid #f0f0f0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .item-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 30px -10px rgba(219, 39, 119, 0.2); }
+        .active-tab { background: linear-gradient(135deg, #db2777, #9333ea); color: white !important; box-shadow: 0 4px 12px rgba(219, 39, 119, 0.3); }
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-spin-slow { animation: spin 10s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="pb-32">
+
+    <!-- 頂部導覽列 -->
+    <nav class="sticky top-0 z-50 glass-panel px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchPage('home')">
+                <div class="w-10 h-10 bg-gradient-to-br from-pink-500 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-xl">
+                    <i data-lucide="zap" class="w-6 h-6"></i>
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="k-font font-black text-2xl tracking-tighter">IDOL<span class="text-pink-600">PRO</span></span>
+                    <span class="text-[8px] font-bold text-purple-500 tracking-[0.2em]">CLOUD SYNC 2026</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-bold uppercase tracking-widest text-gray-400">
+                <button onclick="switchPage('home')" class="nav-link hover:text-pink-600 transition-all">首頁</button>
+                <button onclick="switchPage('feed')" class="nav-link hover:text-pink-600 transition-all">社群</button>
+                <button onclick="switchPage('collection')" class="nav-link hover:text-pink-600 transition-all">收藏箱</button>
+                <button onclick="switchPage('calendar')" class="nav-link hover:text-pink-600 transition-all">時程表</button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div id="auth-status" class="hidden md:block text-[10px] font-black text-gray-400 uppercase">未登入</div>
+                <button class="p-2 hover:bg-pink-50 rounded-full transition-all text-gray-500 hover:text-pink-600 relative" onclick="toggleNotifications()">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 bg-pink-500 rounded-full border-2 border-white"></span>
+                </button>
+                <div onclick="handleAuthClick()" class="w-10 h-10 rounded-full bg-gray-200 border-2 border-white shadow overflow-hidden cursor-pointer hover:scale-110 transition-all">
+                    <img id="user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Guest" alt="User">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- [首頁] -->
+    <section id="page-home" class="page-content active max-w-7xl mx-auto px-4 mt-8">
+        <div class="relative rounded-[2.5rem] overflow-hidden shadow-2xl mb-12 aspect-[21/9] md:aspect-[3/1]">
+            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover" alt="Banner">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent flex flex-col justify-end p-8 md:p-16 text-white">
+                <div class="bg-pink-600 self-start px-3 py-1 rounded-full text-[10px] font-black tracking-widest mb-4">WORLD TOUR 2026</div>
+                <h2 class="text-4xl md:text-6xl font-black mb-4 k-font leading-none">BTS: <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 font-black">REUNION JOURNEY</span></h2>
+                <p class="text-gray-300 max-w-md mb-6 text-sm font-medium">資料庫已連動，您的收藏將永久同步於雲端。</p>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6 mb-10">
+            <div class="flex gap-3 overflow-x-auto w-full pb-2 no-scrollbar">
+                <button onclick="filterContent('all')" class="filter-btn active-tab px-8 py-3 rounded-2xl text-sm font-bold whitespace-nowrap">全部</button>
+                <button onclick="filterContent('MV')" class="filter-btn bg-white border px-8 py-3 rounded-2xl text-sm font-bold text-gray-500 whitespace-nowrap transition-all hover:border-pink-300">音樂錄影帶</button>
+                <button onclick="filterContent('AI')" class="filter-btn bg-white border px-8 py-3 rounded-2xl text-sm font-bold text-gray-500 whitespace-nowrap transition-all hover:border-pink-300">AI 互動</button>
+                <!-- 隱藏的上傳入口 -->
+                <input type="file" id="upload-base64" class="hidden" onchange="handleFileUpload(event)">
+                <button onclick="document.getElementById('upload-base64').click()" class="bg-gray-900 text-white px-8 py-3 rounded-2xl text-sm font-bold whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> 上傳圖片
+                </button>
+            </div>
+            <div class="relative w-full md:w-96 group">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-pink-500"></i>
+                <input type="text" id="main-search" oninput="searchContent()" placeholder="搜尋 2026 年最新動態..." class="w-full pl-12 pr-4 py-3.5 rounded-2xl border-none bg-white shadow-sm outline-none focus:ring-2 focus:ring-pink-500/30 transition-all">
+            </div>
+        </div>
+
+        <div id="main-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
+    </section>
+
+    <!-- [收藏頁面] -->
+    <section id="page-collection" class="page-content max-w-7xl mx-auto px-4 mt-8">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <h2 class="text-4xl font-black k-font uppercase text-gray-900">Cloud Vault</h2>
+                <p class="text-pink-600 font-bold">雲端同步的收藏清單</p>
+            </div>
+            <div class="text-right">
+                <span id="col-count" class="text-3xl font-black k-font">0</span>
+                <p class="text-[10px] text-gray-400 font-bold tracking-widest uppercase">Saved to Cloud</p>
+            </div>
+        </div>
+        <div id="collection-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
+        <div id="empty-collection" class="hidden flex flex-col items-center py-32 text-gray-300">
+            <i data-lucide="cloud-off" class="w-24 h-24 mb-6 opacity-10"></i>
+            <p class="font-bold tracking-widest uppercase">登入後即可查看雲端收藏</p>
+        </div>
+    </section>
+
+    <!-- 其餘頁面保持結構 -->
+    <section id="page-calendar" class="page-content max-w-4xl mx-auto px-4 mt-8"></section>
+    <section id="page-feed" class="page-content max-w-2xl mx-auto px-4 mt-8"></section>
+
+    <!-- 播放器 -->
+    <div id="player-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[95%] max-w-4xl glass-panel rounded-3xl px-8 py-5 flex items-center justify-between shadow-2xl border border-white z-50">
+        <div class="flex items-center gap-5">
+            <div id="player-disc" class="w-14 h-14 rounded-2xl bg-black animate-spin-slow overflow-hidden shadow-2xl">
+                <img id="player-img" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=100" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <p id="player-title" class="text-sm font-black text-gray-800 leading-none mb-2">準備就緒</p>
+                <p id="player-artist" class="text-[10px] text-pink-500 font-black tracking-widest uppercase">IDOL PRO CLOUD</p>
+            </div>
+        </div>
+        <button id="master-play-btn" onclick="toggleGlobalPlay()" class="w-14 h-14 rounded-full bg-pink-600 text-white flex items-center justify-center shadow-xl">
+            <i data-lucide="play" id="master-play-icon" class="w-7 h-7 fill-current"></i>
+        </button>
+    </div>
+
+    <!-- Firebase 實作腳本 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase 配置
+        const firebaseConfig = {
+            apiKey: "AIzaSyD8o-neNw2VLrSuhvW7pOsyj8gholTEQ-0",
+            authDomain: "collector-c6075.firebaseapp.com",
+            projectId: "collector-c6075",
+            storageBucket: "collector-c6075.firebasestorage.app",
+            messagingSenderId: "496469951155",
+            appId: "1:496469951155:web:3616404d2e11faffaf26c6",
+            measurementId: "G-Z6MC182RGF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+        const appId = "collector-pro-2026";
+
+        let user = null;
+        let myCollection = [];
+
+        // 監聽登入狀態
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            const avatar = document.getElementById('user-avatar');
+            const status = document.getElementById('auth-status');
+            
+            if (user) {
+                avatar.src = user.photoURL;
+                status.innerText = user.displayName;
+                syncCollection(); // 登入後啟動即時同步
+            } else {
+                avatar.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=Guest`;
+                status.innerText = "未登入";
+                myCollection = [];
+                renderMainGrid(DATABASE);
+                renderCollectionGrid();
+            }
+        });
+
+        // 登入/登出處理
+        window.handleAuthClick = async () => {
+            if (!user) {
+                try {
+                    await signInWithPopup(auth, provider);
+                } catch (e) { console.error("Login Error", e); }
+            } else {
+                if (confirm("確定要登出嗎？")) await signOut(auth);
+            }
+        };
+
+        // Firestore 即時同步
+        function syncCollection() {
+            if (!user) return;
+            const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'collection');
+            
+            onSnapshot(colRef, (snapshot) => {
+                myCollection = snapshot.docs.map(doc => ({ id: parseInt(doc.id), ...doc.data() }));
+                document.getElementById('col-count').innerText = myCollection.length;
+                renderMainGrid(DATABASE);
+                if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
+            }, (err) => console.error("Firestore Error", err));
+        }
+
+        // 切換收藏狀態 (寫入 Firestore)
+        window.toggleCollect = async (id) => {
+            if (!user) {
+                alert("請先登入以使用雲端收藏功能！");
+                return;
+            }
+
+            const item = DATABASE.find(i => i.id === id);
+            const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'collection', id.toString());
+
+            if (myCollection.some(i => i.id === id)) {
+                await deleteDoc(docRef);
+            } else {
+                await setDoc(docRef, { ...item, savedAt: new Date().getTime() });
+            }
+        };
+
+        // Base64 圖片上傳處理
+        window.handleFileUpload = async (event) => {
+            if (!user) return alert("請先登入");
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const base64 = e.target.result;
+                const newId = Date.now();
+                const newItem = {
+                    id: newId,
+                    type: 'Photo',
+                    title: `User Upload: ${file.name}`,
+                    artist: user.displayName,
+                    img: base64, // 存入 Base64 
+                    desc: "使用者自定義上傳內容"
+                };
+                
+                await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'collection', newId.toString()), newItem);
+                alert("圖片已轉為 Base64 並同步至雲端！");
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // --- UI 渲染邏輯 (與舊版相容) ---
+        const DATABASE = [
+            { id: 101, type: 'MV', title: "BLACKPINK - 'Pink Venom'", artist: "BLACKPINK", img: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600", desc: "傳奇回歸 8K 版本。" },
+            { id: 102, type: 'AI', title: "Minji Virtual Date", artist: "NewJeans", img: "https://images.unsplash.com/photo-1526218626217-dc65a29bb444?w=600", desc: "AI 虛擬互動體驗。" },
+            { id: 104, type: 'Goods', title: "BTS Reunion Token", artist: "BTS", img: "https://images.unsplash.com/photo-1544652478-6653e09f18a2?w=600", desc: "全員集合數位票券。" }
+        ];
+
+        window.renderMainGrid = (data) => {
+            const grid = document.getElementById('main-grid');
+            if (!grid) return;
+            grid.innerHTML = data.map(item => createCard(item)).join('');
+            lucide.createIcons();
+        };
+
+        window.renderCollectionGrid = () => {
+            const grid = document.getElementById('collection-grid');
+            const empty = document.getElementById('empty-collection');
+            if (!grid) return;
+            
+            if (!user || myCollection.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = myCollection.map(item => createCard(item)).join('');
+            }
+            lucide.createIcons();
+        };
+
+        function createCard(item) {
+            const isSaved = myCollection.some(i => i.id === item.id);
+            return `
+                <div class="item-card rounded-[2rem] overflow-hidden flex flex-col h-full shadow-sm">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="${item.img}" class="w-full h-full object-cover">
+                        <div class="absolute top-4 left-4 bg-white/90 text-pink-600 text-[10px] font-black px-3 py-1 rounded-xl shadow-lg uppercase">${item.type}</div>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <h4 class="text-[10px] font-black text-purple-600 mb-2 uppercase tracking-widest">${item.artist}</h4>
+                        <h3 class="font-bold text-gray-900 mb-3 text-lg leading-tight">${item.title}</h3>
+                        <div class="mt-auto flex items-center justify-between pt-5 border-t">
+                            <button onclick="playMusic('${item.title}', '${item.artist}')" class="text-xs font-black flex items-center gap-2"><i data-lucide="play" class="w-4 h-4"></i> START</button>
+                            <button onclick="toggleCollect(${item.id})" class="w-10 h-10 rounded-2xl ${isSaved ? 'bg-pink-600 text-white shadow-lg' : 'bg-gray-50 text-gray-300'} flex items-center justify-center transition-all hover:scale-110">
+                                <i data-lucide="heart" class="w-5 h-5 ${isSaved ? 'fill-current' : ''}"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 初始化頁面
+        window.onload = () => { renderMainGrid(DATABASE); lucide.createIcons(); };
+        window.switchPage = (p) => {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`page-${p}`).classList.add('active');
+            if(p === 'collection') renderCollectionGrid();
+        };
+        window.playMusic = (t, a) => {
+            document.getElementById('player-title').innerText = t;
+            document.getElementById('player-artist').innerText = a;
+            document.getElementById('master-play-icon').setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
