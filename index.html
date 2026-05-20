@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IDOL COLLECT PRO - 2026 雲端連動版</title>
+    <title>IDOL COLLECT PRO - 2026 雲端安全版</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -21,9 +21,40 @@
         .animate-spin-slow { animation: spin 10s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* 自訂動態通知 Toast */
+        #toast-notice {
+            visibility: hidden;
+            min-width: 280px;
+            background-color: rgba(31, 41, 55, 0.95);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            text-align: center;
+            border-radius: 16px;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 120px;
+            transform: translateX(-50%);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.3s, visibility 0.3s;
+            opacity: 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #toast-notice.show {
+            visibility: visible;
+            opacity: 1;
+        }
     </style>
 </head>
 <body class="pb-32">
+
+    <!-- 內建精美提示彈出框 (取代 alert) -->
+    <div id="toast-notice" class="flex items-center gap-3 justify-center text-sm font-bold">
+        <i data-lucide="info" class="w-5 h-5 text-pink-500"></i>
+        <span id="toast-message">系統已安全連線</span>
+    </div>
 
     <!-- 頂部導覽列 -->
     <nav class="sticky top-0 z-50 glass-panel px-6 py-4">
@@ -46,7 +77,7 @@
             </div>
 
             <div class="flex items-center gap-4">
-                <div id="auth-status" class="hidden md:block text-[10px] font-black text-gray-400 uppercase">未登入</div>
+                <div id="auth-status" class="hidden md:block text-[10px] font-black text-gray-500 uppercase">未登入</div>
                 <button class="p-2 hover:bg-pink-50 rounded-full transition-all text-gray-500 hover:text-pink-600 relative" onclick="toggleNotifications()">
                     <i data-lucide="bell" class="w-5 h-5"></i>
                     <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 bg-pink-500 rounded-full border-2 border-white"></span>
@@ -65,7 +96,7 @@
             <div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent flex flex-col justify-end p-8 md:p-16 text-white">
                 <div class="bg-pink-600 self-start px-3 py-1 rounded-full text-[10px] font-black tracking-widest mb-4">WORLD TOUR 2026</div>
                 <h2 class="text-4xl md:text-6xl font-black mb-4 k-font leading-none">BTS: <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 font-black">REUNION JOURNEY</span></h2>
-                <p class="text-gray-300 max-w-md mb-6 text-sm font-medium">資料庫已連動，您的收藏將永久同步於雲端。</p>
+                <p class="text-gray-300 max-w-md mb-6 text-sm font-medium">安全通道已建立。預覽模式自動啟用智慧備份，保障資料不丟失。</p>
             </div>
         </div>
 
@@ -94,23 +125,32 @@
         <div class="flex justify-between items-end mb-8">
             <div>
                 <h2 class="text-4xl font-black k-font uppercase text-gray-900">Cloud Vault</h2>
-                <p class="text-pink-600 font-bold">雲端同步的收藏清單</p>
+                <p id="vault-mode-subtitle" class="text-pink-600 font-bold">雲端同步的收藏清單</p>
             </div>
             <div class="text-right">
                 <span id="col-count" class="text-3xl font-black k-font">0</span>
-                <p class="text-[10px] text-gray-400 font-bold tracking-widest uppercase">Saved to Cloud</p>
+                <p class="text-[10px] text-gray-400 font-bold tracking-widest uppercase">Saved Items</p>
             </div>
         </div>
         <div id="collection-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
         <div id="empty-collection" class="hidden flex flex-col items-center py-32 text-gray-300">
             <i data-lucide="cloud-off" class="w-24 h-24 mb-6 opacity-10"></i>
-            <p class="font-bold tracking-widest uppercase">登入後即可查看雲端收藏</p>
+            <p class="font-bold tracking-widest uppercase">載入中或尚無收藏項目</p>
         </div>
     </section>
 
-    <!-- 其餘頁面保持結構 -->
-    <section id="page-calendar" class="page-content max-w-4xl mx-auto px-4 mt-8"></section>
-    <section id="page-feed" class="page-content max-w-2xl mx-auto px-4 mt-8"></section>
+    <!-- 其餘頁面結構 -->
+    <section id="page-calendar" class="page-content max-w-4xl mx-auto px-4 mt-8">
+        <div class="bg-white rounded-[3rem] p-10 shadow-sm border">
+            <h3 class="text-2xl font-bold mb-6">📅 2026 年度演出時程表</h3>
+            <p class="text-gray-500">系統即時與雲端日曆同步中...</p>
+        </div>
+    </section>
+    <section id="page-feed" class="page-content max-w-2xl mx-auto px-4 mt-8">
+        <div class="bg-white rounded-[3rem] p-8 border shadow-sm mb-6">
+            <p class="text-gray-500">正在下載最新粉絲社群貼文...</p>
+        </div>
+    </section>
 
     <!-- 播放器 -->
     <div id="player-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[95%] max-w-4xl glass-panel rounded-3xl px-8 py-5 flex items-center justify-between shadow-2xl border border-white z-50">
@@ -131,8 +171,8 @@
     <!-- Firebase 實作腳本 -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInWithPopup, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Firebase 配置
         const firebaseConfig = {
@@ -149,74 +189,183 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
-        const appId = "collector-pro-2026";
+        
+        // 抓取平台指定 AppID 
+        const appId = typeof __app_id !== 'undefined' ? __app_id : "collector-pro-2026";
 
         let user = null;
         let myCollection = [];
+        let unsubscribeSnapshot = null;
+        let useLocalFallback = false; // 是否啟用本地備份模式
 
-        // 監聽登入狀態
+        // 【安全核心】初始化驗證 (符合 RULE 3: Auth Before Queries)
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (tokenErr) {
+                        console.warn("Custom token failed, falling back to anonymous auth.", tokenErr);
+                        await signInAnonymously(auth);
+                    }
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth Initialization Failed:", err);
+            }
+        };
+        initAuth();
+
+        // 監聽登入狀態改變
         onAuthStateChanged(auth, (u) => {
             user = u;
             const avatar = document.getElementById('user-avatar');
             const status = document.getElementById('auth-status');
             
             if (user) {
-                avatar.src = user.photoURL;
-                status.innerText = user.displayName;
-                syncCollection(); // 登入後啟動即時同步
+                if (user.isAnonymous) {
+                    avatar.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`;
+                    status.innerText = "訪客身分 (安全同步)";
+                } else {
+                    avatar.src = user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`;
+                    status.innerText = user.displayName || user.email;
+                }
+                syncCollection(); // 驗證完成後，方才啟動即時監聽
             } else {
                 avatar.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=Guest`;
                 status.innerText = "未登入";
                 myCollection = [];
+                if (unsubscribeSnapshot) {
+                    unsubscribeSnapshot();
+                    unsubscribeSnapshot = null;
+                }
                 renderMainGrid(DATABASE);
                 renderCollectionGrid();
             }
         });
 
-        // 登入/登出處理
+        // 處理本地備份資料載入/儲存
+        function loadLocalCollection() {
+            try {
+                const localData = localStorage.getItem(`idol_collect_${appId}`);
+                myCollection = localData ? JSON.parse(localData) : [];
+            } catch (e) {
+                myCollection = [];
+            }
+            document.getElementById('col-count').innerText = myCollection.length;
+            renderMainGrid(DATABASE);
+            if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
+        }
+
+        function saveLocalCollection() {
+            try {
+                localStorage.setItem(`idol_collect_${appId}`, JSON.stringify(myCollection));
+            } catch (e) {
+                console.error("Local Storage save error", e);
+            }
+        }
+
+        // 處理登入/登出 (防範 Sandbox Iframe Popup 報錯)
         window.handleAuthClick = async () => {
-            if (!user) {
+            if (!user || user.isAnonymous) {
+                showToast("嘗試開啟 Google 登入...");
                 try {
                     await signInWithPopup(auth, provider);
-                } catch (e) { console.error("Login Error", e); }
+                    showToast("Google 登入成功！✨");
+                } catch (e) { 
+                    console.warn("Popup blocked/cancelled, keeping safe session.", e);
+                    showToast("安全限制：已為您保留訪客雲端備份模式");
+                }
             } else {
-                if (confirm("確定要登出嗎？")) await signOut(auth);
+                await signOut(auth);
+                await signInAnonymously(auth);
+                showToast("已安全回到匿名訪客模式");
             }
         };
 
-        // Firestore 即時同步
+        // 即時 Firestore 同步 (符合 RULE 1 且包含安全降級機制的監聽)
         function syncCollection() {
             if (!user) return;
+            
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+            }
+
             const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'collection');
             
-            onSnapshot(colRef, (snapshot) => {
+            unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+                useLocalFallback = false;
+                document.getElementById('vault-mode-subtitle').innerText = "雲端同步的收藏清單";
                 myCollection = snapshot.docs.map(doc => ({ id: parseInt(doc.id), ...doc.data() }));
                 document.getElementById('col-count').innerText = myCollection.length;
                 renderMainGrid(DATABASE);
                 if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
-            }, (err) => console.error("Firestore Error", err));
+            }, (err) => {
+                // 當安全規則權限不足或尚未設定時，啟用 LocalStorage 降級，保持 App 功能完全可用
+                console.warn("Firestore access denied or unconfigured. Switching to Local Storage Mode:", err);
+                useLocalFallback = true;
+                document.getElementById('vault-mode-subtitle').innerText = "本地安全備份模式 (雲端未連線)";
+                loadLocalCollection();
+            });
         }
 
-        // 切換收藏狀態 (寫入 Firestore)
+        // 寫入/刪除 收藏 (安全降級相容)
         window.toggleCollect = async (id) => {
-            if (!user) {
-                alert("請先登入以使用雲端收藏功能！");
+            const item = DATABASE.find(i => i.id === id) || myCollection.find(i => i.id === id);
+            if (!item) return;
+
+            // 如果啟用本地備份或用戶未完全認證，直接寫入 LocalStorage
+            if (useLocalFallback || !user) {
+                const index = myCollection.findIndex(i => i.id === id);
+                if (index > -1) {
+                    myCollection.splice(index, 1);
+                    showToast("已從本地收藏箱中移除");
+                } else {
+                    myCollection.push({ ...item, savedAt: new Date().getTime() });
+                    showToast("已成功儲存至本地收藏箱！💖");
+                }
+                saveLocalCollection();
+                document.getElementById('col-count').innerText = myCollection.length;
+                renderMainGrid(DATABASE);
+                if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
                 return;
             }
 
-            const item = DATABASE.find(i => i.id === id);
             const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'collection', id.toString());
 
-            if (myCollection.some(i => i.id === id)) {
-                await deleteDoc(docRef);
-            } else {
-                await setDoc(docRef, { ...item, savedAt: new Date().getTime() });
+            try {
+                if (myCollection.some(i => i.id === id)) {
+                    await deleteDoc(docRef);
+                    showToast("已從雲端收藏箱中移除");
+                } else {
+                    await setDoc(docRef, { 
+                        ...item, 
+                        savedAt: new Date().getTime() 
+                    });
+                    showToast("已成功同步儲存至雲端！💖");
+                }
+            } catch (err) {
+                console.warn("Cloud Write Failed, saving locally.", err);
+                useLocalFallback = true;
+                document.getElementById('vault-mode-subtitle').innerText = "本地安全備份模式 (雲端未連線)";
+                
+                const index = myCollection.findIndex(i => i.id === id);
+                if (index > -1) {
+                    myCollection.splice(index, 1);
+                } else {
+                    myCollection.push({ ...item, savedAt: new Date().getTime() });
+                }
+                saveLocalCollection();
+                document.getElementById('col-count').innerText = myCollection.length;
+                renderMainGrid(DATABASE);
+                if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
+                showToast("同步失敗，已自動轉為本地備份儲存。");
             }
         };
 
-        // Base64 圖片上傳處理
+        // Base64 轉換與安全保存 (相容雲端與本地)
         window.handleFileUpload = async (event) => {
-            if (!user) return alert("請先登入");
             const file = event.target.files[0];
             if (!file) return;
 
@@ -228,18 +377,38 @@
                     id: newId,
                     type: 'Photo',
                     title: `User Upload: ${file.name}`,
-                    artist: user.displayName,
-                    img: base64, // 存入 Base64 
+                    artist: (user && !user.isAnonymous) ? user.displayName : "訪客上傳",
+                    img: base64, 
                     desc: "使用者自定義上傳內容"
                 };
                 
-                await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'collection', newId.toString()), newItem);
-                alert("圖片已轉為 Base64 並同步至雲端！");
+                if (useLocalFallback || !user) {
+                    myCollection.push(newItem);
+                    saveLocalCollection();
+                    document.getElementById('col-count').innerText = myCollection.length;
+                    renderMainGrid(DATABASE);
+                    if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
+                    showToast("圖片已轉為 Base64 並儲存至本地！💾");
+                    return;
+                }
+
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'collection', newId.toString()), newItem);
+                    showToast("圖片已轉為 Base64 並成功安全備份至雲端！💾");
+                } catch (err) {
+                    console.warn("Cloud base64 upload failed, saving locally", err);
+                    myCollection.push(newItem);
+                    saveLocalCollection();
+                    document.getElementById('col-count').innerText = myCollection.length;
+                    renderMainGrid(DATABASE);
+                    if (document.getElementById('page-collection').classList.contains('active')) renderCollectionGrid();
+                    showToast("圖片上傳失敗或超過限制，已儲存至本地！💾");
+                }
             };
             reader.readAsDataURL(file);
         };
 
-        // --- UI 渲染邏輯 (與舊版相容) ---
+        // --- 全球 2026 K-POP 資料庫與排版相容邏輯 ---
         const DATABASE = [
             { id: 101, type: 'MV', title: "BLACKPINK - 'Pink Venom'", artist: "BLACKPINK", img: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600", desc: "傳奇回歸 8K 版本。" },
             { id: 102, type: 'AI', title: "Minji Virtual Date", artist: "NewJeans", img: "https://images.unsplash.com/photo-1526218626217-dc65a29bb444?w=600", desc: "AI 虛擬互動體驗。" },
@@ -258,7 +427,7 @@
             const empty = document.getElementById('empty-collection');
             if (!grid) return;
             
-            if (!user || myCollection.length === 0) {
+            if (myCollection.length === 0) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
             } else {
@@ -290,18 +459,28 @@
             `;
         }
 
-        // 初始化頁面
+        // Toast 訊息函式 (美觀防阻擋)
+        window.showToast = (msg) => {
+            const toast = document.getElementById("toast-notice");
+            document.getElementById("toast-message").innerText = msg;
+            toast.classList.add("show");
+            setTimeout(() => { toast.classList.remove("show"); }, 3500);
+        };
+
         window.onload = () => { renderMainGrid(DATABASE); lucide.createIcons(); };
+        
         window.switchPage = (p) => {
             document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
             document.getElementById(`page-${p}`).classList.add('active');
             if(p === 'collection') renderCollectionGrid();
         };
+
         window.playMusic = (t, a) => {
             document.getElementById('player-title').innerText = t;
             document.getElementById('player-artist').innerText = a;
             document.getElementById('master-play-icon').setAttribute('data-lucide', 'pause');
             lucide.createIcons();
+            showToast(`正在播放: ${t}`);
         };
     </script>
 </body>
